@@ -1,4 +1,4 @@
-import type { OidcEndpoints } from '../schema';
+import type { OidcEndpoints, ServerProtocol } from '../schema';
 import { SMARTUP_CLAIMS } from '../pref';
 
 // Серверы Smartup из реестра портала в виде, который принимает библиотека входа (решение 0012).
@@ -11,12 +11,15 @@ export type SsoServer = {
   clientSecret: string;
   /** Явные адреса сервера. Пусто, если у сервера есть документ discovery. */
   endpoints: OidcEndpoints | null;
+  /** oidc: плагин sso; oauth2: плагин genericOAuth, личность из userinfo (план D2). */
+  protocol: ServerProtocol;
 };
 
 const trimSlash = (url: string) => url.replace(/\/+$/, '');
 
 export function toSsoProviders(servers: readonly SsoServer[]) {
-  return servers.map((server) => ({
+  // Серверы OAuth 2.0 без OpenID Connect входят через плагин genericOAuth (auth/oauth2.ts)
+  return servers.filter((server) => server.protocol !== 'oauth2').map((server) => ({
     // Код сервера записывается в способ входа пользователя (auth.account.providerId) и не меняется.
     providerId: server.code,
     // Библиотека требует домен. Вход по домену адреса портал не использует, поэтому значение служебное.
@@ -32,7 +35,7 @@ export function toSsoProviders(servers: readonly SsoServer[]) {
         authorizationEndpoint: server.endpoints.authorization,
         tokenEndpoint: server.endpoints.token,
         userInfoEndpoint: server.endpoints.userinfo,
-        jwksEndpoint: server.endpoints.jwks,
+        ...(server.endpoints.jwks && { jwksEndpoint: server.endpoints.jwks }),
       }),
       mapping: {
         // Smartup чаще не передаёт email, а библиотека без этого поля вход останавливает.

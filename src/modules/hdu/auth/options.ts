@@ -1,7 +1,7 @@
 import 'server-only';
 import { sso, type SSOUserResolution, type SSOUserResolutionContext, type SSOUserResolutionInput } from '@better-auth/sso';
 import type { BetterAuthOptions } from 'better-auth';
-import { magicLink, twoFactor } from 'better-auth/plugins';
+import { genericOAuth, magicLink, twoFactor } from 'better-auth/plugins';
 import { clientIpHeader } from '@/modules/hdc/api';
 import { PostgresDialect } from 'kysely';
 import type { Pool } from 'pg';
@@ -14,7 +14,8 @@ import {
   TOTP_LOCK_SEC,
   TOTP_MAX_FAILED_ATTEMPTS,
 } from '../pref';
-import { accountHooks, beforeHook, createSessionHooks, type StaffLookup } from './hooks';
+import { accountHooks, beforeHook, createOAuth2AfterHook, createSessionHooks, type StaffLookup } from './hooks';
+import { takeOAuth2Profile, toOAuth2Providers } from './oauth2';
 import { type SsoServer, toSsoProviders, trustedOriginsFor } from './sso-providers';
 import { setGuardedOrigins } from '@/security/outbound-dispatcher';
 import { hubTrusted } from './trusted';
@@ -115,7 +116,8 @@ export function buildAuthOptions(deps: AuthDeps) {
     // её адрес /api/auth/error снаружи закрыт. Язык в адрес добавит прокси портала.
     onAPIError: { errorURL: `${deps.baseUrl}/login` },
     databaseHooks: { session: createSessionHooks(deps.staff), account: accountHooks },
-    hooks: { before: beforeHook },
+    // После входа через сервер OAuth 2.0: организация и членство по userinfo (план D2)
+    hooks: { before: beforeHook, after: createOAuth2AfterHook(takeOAuth2Profile, (data) => deps.provisionUser(data)) },
 
     plugins: [
       twoFactor({
@@ -137,6 +139,8 @@ export function buildAuthOptions(deps: AuthDeps) {
         provisionUser: (data) => deps.provisionUser(data),
         provisionUserOnEveryLogin: true,
       }),
+      // Серверы Smartup по OAuth 2.0 без OpenID Connect (Biruni, план D2): личность из userinfo
+      genericOAuth({ config: toOAuth2Providers(deps.servers) }),
       hubTrusted(),
     ],
   } satisfies BetterAuthOptions;

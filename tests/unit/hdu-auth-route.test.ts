@@ -4,6 +4,10 @@ import { isAllowedAuthRequest } from '@/modules/hdu/util';
 test('наружу открыт только возврат с сервера Smartup', () => {
   expect(isAllowedAuthRequest('GET', '/api/auth/sso/callback/cloud')).toBe(true);
   expect(isAllowedAuthRequest('POST', '/api/auth/sso/callback/srv-acme')).toBe(true);
+  // Сервер Smartup по OAuth 2.0 без OpenID Connect (план D2): возврат идёт на общий адрес библиотеки
+  expect(isAllowedAuthRequest('GET', '/api/auth/callback/xtrade')).toBe(true);
+  expect(isAllowedAuthRequest('GET', '/api/auth/callback/Bad.Code')).toBe(false);
+  expect(isAllowedAuthRequest('GET', '/api/auth/callback/xtrade/extra')).toBe(false);
   for (const [method, path] of [
     ['GET', '/api/auth/get-session'],
     ['POST', '/api/auth/sign-in/email'],

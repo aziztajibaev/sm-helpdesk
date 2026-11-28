@@ -67,7 +67,10 @@ export async function saveServerAction(_previous: ServerFormState, formData: For
     jwks: field(formData, 'jwks'),
   };
   const anyEndpoint = ENDPOINTS.some((name) => values[name].trim() !== '');
-  const endpoints = anyEndpoint ? Object.fromEntries(ENDPOINTS.map((name) => [name, values[name]])) : null;
+  // Пустой адрес ключей не отправляется: у сервера OAuth 2.0 (план D2) ключей нет
+  const endpoints = anyEndpoint
+    ? Object.fromEntries(ENDPOINTS.filter((name) => name !== 'jwks' || values.jwks.trim() !== '').map((name) => [name, values[name]]))
+    : null;
   const input = {
     code: values.code,
     name: values.name,

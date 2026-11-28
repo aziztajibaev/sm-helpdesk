@@ -19,7 +19,7 @@ import { Events, OAuth2Issuer, OAuth2Service } from 'oauth2-mock-server';
 /** @typedef {{ sub: string; name: string; email?: string; company_id?: string; company_name?: string; inn?: string; role?: string; locale?: string }} Persona */
 
 /** @typedef {{ mode: 'jwks' } | { mode: 'secret'; secret?: string }} ContextConfig */
-/** @typedef {{ port: number; personas: Record<string, Persona & { note: string }>; context?: ContextConfig }} MockConfig */
+/** @typedef {{ port: number; personas: Record<string, Persona & { note: string }>; context?: ContextConfig; protocol?: 'oauth2' }} MockConfig */
 
 /** @type {Record<string, MockConfig>} */
 export const MOCK_SERVERS = {
@@ -46,6 +46,16 @@ export const MOCK_SERVERS = {
     context: { mode: 'secret' },
     personas: {
       alisher: { sub: '1001', name: 'Алишер', company_id: '501', company_name: 'Initech', note: 'тот же sub на другом сервере' },
+    },
+  },
+  // OAuth 2.0 без OpenID Connect, как Biruni /security/oauth/* (план D2): ответ токена без id_token, личность только из
+  // userinfo, sub вида <company_id>:<user_id>, роль admin у администратора компании.
+  'mock-oauth2': {
+    port: 3198,
+    protocol: 'oauth2',
+    personas: {
+      admin: { sub: '101:109', name: 'Admin', email: 'admin@gws.test', company_id: '101', company_name: 'Greenwhite', role: 'admin', locale: 'ru', note: 'администратор компании' },
+      user: { sub: '101:110', name: 'Оператор', company_id: '101', company_name: 'Greenwhite', role: 'user', note: 'пользователь компании' },
     },
   },
   // В реестр не записывается: на нём браузерный тест добавляет сервер через раздел "Настройки".
@@ -208,11 +218,16 @@ export async function startMockServer(code, config) {
     const persona = byCode.get(req.body?.code);
     if (persona && typeof response.body.access_token === 'string') byToken.set(response.body.access_token, persona);
     byCode.delete(req.body?.code);
+    // Сервер OAuth 2.0 без OpenID Connect id_token не выдаёт
+    if (config.protocol === 'oauth2') delete response.body.id_token;
   });
   service.on(Events.BeforeUserinfo, (/** @type {{ body: Record<string, unknown> }} */ response, /** @type {any} */ req) => {
     const token = String(req.headers.authorization ?? '').replace(/^Bearer\s+/i, '');
     const persona = byToken.get(token);
-    if (persona) response.body = { ...persona };
+    if (persona) {
+      const { auth_time: _authTime, ...claims } = persona;
+      response.body = config.protocol === 'oauth2' ? claims : { ...persona };
+    }
   });
 
   const handler = service.requestHandler;

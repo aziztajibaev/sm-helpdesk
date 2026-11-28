@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { toSsoProviders, trustedOriginsFor } from '@/modules/hdu/auth/sso-providers';
 
-const cloud = { code: 'cloud', issuer: 'https://id.smartup.example', clientId: 'hub', clientSecret: 's', endpoints: null };
+const cloud = { code: 'cloud', issuer: 'https://id.smartup.example', clientId: 'hub', clientSecret: 's', protocol: 'oidc' as const, endpoints: null };
 
 test('сервер реестра превращается в настройку библиотеки с личностью по sub', () => {
   const [provider] = toSsoProviders([cloud]);
@@ -59,4 +59,17 @@ test('доверенные адреса: портал и серверы реес
       { ...cloud, endpoints: { authorization: 'https://auth.other.example/a', token: 'https://id.smartup.example/t', userinfo: 'https://id.smartup.example/u', jwks: 'https://id.smartup.example/j' } },
     ]),
   ).toEqual(['http://localhost:3000', 'http://localhost:3190', 'https://id.smartup.example', 'https://auth.other.example']);
+});
+
+test('сервер OAuth 2.0 (план D2) не попадает в плагин sso: его входом занимается genericOAuth', () => {
+  const biruni = {
+    ...cloud,
+    code: 'xtrade',
+    issuer: 'https://x.example',
+    protocol: 'oauth2' as const,
+    endpoints: { authorization: 'https://x.example/code', token: 'https://x.example/token', userinfo: 'https://x.example/userinfo' },
+  };
+  expect(toSsoProviders([cloud, biruni]).map((p) => p.providerId)).toEqual(['cloud']);
+  // Адреса сервера OAuth 2.0 тоже доверенные: к ним ходит библиотека входа
+  expect(trustedOriginsFor('https://hub.example', [biruni])).toEqual(['https://hub.example', 'https://x.example']);
 });

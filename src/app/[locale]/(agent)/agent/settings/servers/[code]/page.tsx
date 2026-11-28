@@ -36,7 +36,8 @@ export default async function ServerPage({ params, searchParams }: PageProps<'/[
   const confirming = firstParam(query.confirm) === 'disable' && server.state === 'active';
   const here = `/${locale}/agent/settings/servers/${server.code}`;
   const reauthHref = `/${locale}/staff/login?reauth=1&next=${encodeURIComponent(here)}`;
-  const endpoints = server.endpoints ?? { authorization: '', token: '', userinfo: '', jwks: '' };
+  // У сервера OAuth 2.0 (план D2) адреса ключей нет: поле формы пустое
+  const endpoints = { jwks: '', ...(server.endpoints ?? { authorization: '', token: '', userinfo: '' }) };
 
   return (
     <>

@@ -44,7 +44,17 @@ const serverInput = z.object({
   clientSecret: z.string().min(1).max(2000),
   isDefault: z.boolean().optional().default(false),
   roleMap: noProtoKeys(z.record(z.string().trim().min(1).max(100), z.enum(CLIENT_ROLES))).optional(),
-  endpoints: z.object({ authorization: urlText, token: urlText, userinfo: urlText, jwks: urlText }).strict().optional(),
+  // oidc: OpenID Connect; oauth2: OAuth 2.0 без OpenID Connect, как Biruni (план D2)
+  protocol: z.enum(['oidc', 'oauth2']).optional().default('oidc'),
+  endpoints: z.object({ authorization: urlText, token: urlText, userinfo: urlText, jwks: urlText.optional() }).strict().optional(),
+});
+
+/** Сервер OAuth 2.0 без адресов не работает (нет discovery); явным адресам OpenID Connect нужны ключи (jwks). */
+const checkedServerInput = serverInput.superRefine((data, ctx) => {
+  if (data.protocol === 'oauth2' && !data.endpoints)
+    ctx.addIssue({ code: 'custom', path: ['endpoints'], message: 'oauth2: адреса авторизации, токена и userinfo обязательны' });
+  if (data.protocol === 'oidc' && data.endpoints && !data.endpoints.jwks)
+    ctx.addIssue({ code: 'custom', path: ['endpoints', 'jwks'], message: 'oidc: с явными адресами нужен адрес ключей' });
 });
 
 const codeInput = z.string().regex(SERVER_CODE_PATTERN);
@@ -113,7 +123,7 @@ async function checkedBaseUrl(raw: string, allowLoopback: boolean): Promise<stri
  */
 export async function addServer(who: ServerManager, input: unknown, ip: string | null = null): Promise<{ code: string }> {
   const actor = managingActor(who, new Date());
-  const data = parseInput(serverInput, input);
+  const data = parseInput(checkedServerInput, input);
   const allowLoopback = isLocalPortal(getEnv().HUB_URL);
   const baseUrl = await checkedBaseUrl(data.baseUrl, allowLoopback);
   await assertPublicUrl(data.issuer, { allowLoopback });
@@ -315,7 +325,12 @@ export async function checkServer(actor: SystemActor | StaffActor, code: unknown
   const fetchOpts = { ...CHECK_LIMITS, allowLoopback: isLocalPortal(getEnv().HUB_URL) };
   let issues: ServerIssue[];
   try {
-    if (server.endpoints) {
+    if (server.protocol === 'oauth2' && server.endpoints) {
+      // OAuth 2.0 без OpenID Connect (план D2): ключей нет. userinfo без токена отвечает 401 с ошибкой в JSON:
+      // адрес жив, сервер отвечает как сервер OAuth.
+      const answer = await safeFetchJson(new URL(server.endpoints.userinfo), { ...fetchOpts, acceptStatuses: [401] });
+      issues = typeof answer === 'object' && answer !== null ? [] : ['not_json'];
+    } else if (server.endpoints?.jwks) {
       const jwks = await safeFetchJson(new URL(server.endpoints.jwks), fetchOpts);
       const keys = typeof jwks === 'object' && jwks !== null ? (jwks as { keys?: unknown }).keys : undefined;
       issues = Array.isArray(keys) && keys.length > 0 ? [] : ['no_jwks'];
@@ -336,12 +351,14 @@ export async function checkServer(actor: SystemActor | StaffActor, code: unknown
  * или ничего. На сервер по умолчанию вход сам не переключается: клиент выделенного сервера попал бы не туда.
  * Код не задан: действующий сервер по умолчанию.
  */
-export async function findLoginServer(input: { code?: string | null }): Promise<{ code: string; name: string; host: string } | null> {
+export async function findLoginServer(
+  input: { code?: string | null },
+): Promise<{ code: string; name: string; host: string; protocol: 'oidc' | 'oauth2' } | null> {
   const active = await readActiveServers();
   const code = input.code ?? null;
   if (code !== null && !SERVER_CODE_PATTERN.test(code)) return null;
   const found = code === null ? active.find((s) => s.isDefault) : active.find((s) => s.code === code);
-  return found ? { code: found.code, name: found.name, host: new URL(found.baseUrl).host } : null;
+  return found ? { code: found.code, name: found.name, host: new URL(found.baseUrl).host, protocol: found.protocol } : null;
 }
 
 /** Адрес, который ввёл клиент выделенного сервера, в любом написании: со схемой и без, с путём. */

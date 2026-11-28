@@ -10,8 +10,14 @@ import type { ClientRole, ContextKeyMode, MembershipSource, RecordState, ServerI
 
 const moment = (name: string) => timestamp(name, { withTimezone: true });
 
-/** Явные адреса сервера входа, если у него нет документа discovery. */
-export type OidcEndpoints = { authorization: string; token: string; userinfo: string; jwks: string };
+/**
+ * Явные адреса сервера входа, если у него нет документа discovery. Ключи (jwks) нужны только серверу OpenID Connect:
+ * у сервера OAuth 2.0 (план D2) их нет.
+ */
+export type OidcEndpoints = { authorization: string; token: string; userinfo: string; jwks?: string };
+
+/** Протокол входа через сервер Smartup (миграция 0134, план D2). */
+export type ServerProtocol = 'oidc' | 'oauth2';
 
 /** Реестр серверов Smartup. Секрет клиента OAuth хранится зашифрованным и под ролью hub_app не читается. */
 export const servers = pgTable('hdu_servers', {
@@ -39,6 +45,8 @@ export const servers = pgTable('hdu_servers', {
     .notNull()
     .default(sql`substr(encode(sha256(convert_to(gen_random_uuid()::text || gen_random_uuid()::text, 'UTF8')), 'hex'), 1, 32)`),
   embedOrigins: text('embed_origins').array().notNull().default(sql`'{}'`),
+  // Протокол входа (миграция 0134, план D2): oidc или oauth2
+  protocol: text('protocol').$type<ServerProtocol>().notNull().default('oidc'),
 });
 
 /** Использованные токены контекста виджета (миграция 0078): повторный jti того же сервера отклоняется. Только система. */

@@ -58,7 +58,15 @@ async function readLimitedOrThrow(response: Response, maxBytes: number): Promise
  */
 export async function safeFetchJson(
   url: URL,
-  opts: { timeoutMs: number; maxBytes: number; allowLoopback: boolean; fetch?: typeof fetch; resolve?: Resolve },
+  opts: {
+    timeoutMs: number;
+    maxBytes: number;
+    allowLoopback: boolean;
+    fetch?: typeof fetch;
+    resolve?: Resolve;
+    /** Ответы с этими кодами тоже читаются как JSON: например 401 адреса userinfo без токена (план D2). */
+    acceptStatuses?: readonly number[];
+  },
 ): Promise<unknown> {
   await assertPublicUrl(url.toString(), { allowLoopback: opts.allowLoopback, resolve: opts.resolve });
   const controller = new AbortController();
@@ -82,7 +90,7 @@ export async function safeFetchJson(
       throw new SafeFetchError('unreachable');
     }
     // Перенаправление тоже ошибка: новый адрес не проверен.
-    if (!response.ok) {
+    if (!response.ok && !opts.acceptStatuses?.includes(response.status)) {
       await response.body?.cancel().catch(() => {});
       throw new SafeFetchError('unreachable');
     }

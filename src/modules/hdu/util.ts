@@ -3,6 +3,8 @@ import { randomUUID } from 'node:crypto';
 import { CLIENT_ROLES, type ClientRole, SERVER_CODE_PATTERN } from './pref';
 
 const SSO_CALLBACK = /^\/api\/auth\/sso\/callback\/([^/]+)$/;
+/** Возврат с сервера Smartup по OAuth 2.0 без OpenID Connect: общий адрес библиотеки (плагин genericOAuth, план D2). */
+const OAUTH2_CALLBACK = /^\/api\/auth\/callback\/([^/]+)$/;
 
 /**
  * Какие запросы к библиотеке входа открыты снаружи. Только возврат с сервера Smartup:
@@ -11,7 +13,7 @@ const SSO_CALLBACK = /^\/api\/auth\/sso\/callback\/([^/]+)$/;
  */
 export function isAllowedAuthRequest(method: string, pathname: string): boolean {
   if (method !== 'GET' && method !== 'POST') return false;
-  const code = SSO_CALLBACK.exec(pathname)?.[1];
+  const code = (SSO_CALLBACK.exec(pathname) ?? OAUTH2_CALLBACK.exec(pathname))?.[1];
   return code !== undefined && SERVER_CODE_PATTERN.test(code);
 }
 

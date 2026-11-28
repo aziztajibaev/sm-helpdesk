@@ -43,11 +43,13 @@ const HELP = `Использование: hub <команда> [ключи]
       Печатает новую ссылку.
 
   server:add --code <код> --name <название> --base-url <адрес Smartup> --issuer <адрес сервера входа>
-             --client-id <идентификатор клиента> [--default] [--role-map <json>] [--endpoints <json>]
+             --client-id <идентификатор клиента> [--default] [--role-map <json>] [--endpoints <json>] [--protocol <oidc|oauth2>]
       Добавить сервер Smartup или обновить сервер с тем же кодом. Секрет клиента OAuth берётся
       из переменной HUB_OAUTH_CLIENT_SECRET, иначе спрашивается без отображения на экране.
       --role-map: соответствие ролей, например {"director":"client_admin"}.
       --endpoints: адреса без документа discovery: {"authorization":..., "token":..., "userinfo":..., "jwks":...}.
+      --protocol: oidc (по умолчанию) или oauth2 - OAuth 2.0 без OpenID Connect, как Biruni: обязательны
+                  --endpoints с authorization, token и userinfo, без jwks.
 
   server:list
       Список серверов Smartup.
@@ -164,6 +166,7 @@ const COMMANDS: Record<string, { options: Options; required: string[] }> = {
       default: { type: 'boolean' },
       'role-map': { type: 'string' },
       endpoints: { type: 'string' },
+      protocol: { type: 'string' },
     },
     required: ['code', 'name', 'base-url', 'issuer', 'client-id'],
   },
@@ -341,9 +344,12 @@ export async function runCli(argv: string[], io: CliIo): Promise<number> {
           isDefault: values.default === true,
           roleMap,
           endpoints,
+          protocol: values.protocol,
         });
         io.out(`Сервер ${code} сохранён.`);
-        io.out(`Адрес возврата для регистрации портала в Smartup: ${io.env.HUB_URL ?? ''}/api/auth/sso/callback/${code}`);
+        // Сервер OAuth 2.0 без OpenID Connect возвращает на общий адрес библиотеки (план D2)
+        const callback = values.protocol === 'oauth2' ? 'callback' : 'sso/callback';
+        io.out(`Адрес возврата для регистрации портала в Smartup: ${io.env.HUB_URL ?? ''}/api/auth/${callback}/${code}`);
         return 0;
       }
       case 'server:list': {

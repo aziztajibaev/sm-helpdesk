@@ -50,6 +50,37 @@ export async function describeLoginServer(request: Pick<RequestInfo, 'headers'>)
 }
 
 /**
+ * Начало входа через сервер OAuth 2.0 без OpenID Connect (план D2): общий вход библиотеки (плагин genericOAuth).
+ * Входа заново с prompt=login у такого сервера нет: его страница входа (kernel /auth/oauth2) спрашивает пароль всегда,
+ * поэтому кука входа заново снимается и вход считается свежим (auth/hooks.ts).
+ */
+async function startOAuth2SignIn(
+  auth: Awaited<ReturnType<typeof getAuth>>,
+  code: string,
+  input: { callbackURL: string; locale: Locale },
+  request: RequestInfo,
+): Promise<{ url: string } | { error: 'server_unavailable' }> {
+  let result;
+  try {
+    result = await auth.api.signInSocial({
+      body: { provider: code, callbackURL: input.callbackURL, errorCallbackURL: `/${input.locale}/login?error=sso`, disableRedirect: true },
+      headers: request.headers,
+      returnHeaders: true,
+    });
+  } catch (error) {
+    if (isAPIError(error)) {
+      console.error(`Вход через сервер ${code} не начат: ${error.message}`);
+      return { error: 'server_unavailable' };
+    }
+    throw error;
+  }
+  if (!result.response.url) return { error: 'server_unavailable' };
+  request.setCookies(result.headers);
+  request.setCookies(new Headers({ 'set-cookie': clearReauthCookie(getEnv().HUB_URL.startsWith('https://')) }));
+  return { url: result.response.url };
+}
+
+/**
  * Начало входа через Smartup: адрес страницы входа сервера, куда отправить браузер.
  * Библиотека входа ставит куку состояния и запоминает проверочный код PKCE.
  */
@@ -66,13 +97,15 @@ export async function startSmartupSignIn(
   if (!server) return { error: 'no_server' };
   // Сервер только что добавили: экземпляр библиотеки должен его знать.
   const auth = await getAuth({ refresh: true });
+  const callbackURL = `/${input.locale}/welcome?next=${encodeURIComponent(safeReturnPath(input.next, `/${input.locale}`))}`;
+  if (server.protocol === 'oauth2') return startOAuth2SignIn(auth, server.code, { callbackURL, locale: input.locale }, request);
   let result;
   try {
     result = await auth.api.signInSSO({
       body: {
         providerId: server.code,
         // После входа сначала шаг первого входа: он сам пропускает дальше, если не нужен (FR-ID-07).
-        callbackURL: `/${input.locale}/welcome?next=${encodeURIComponent(safeReturnPath(input.next, `/${input.locale}`))}`,
+        callbackURL,
         errorCallbackURL: `/${input.locale}/login?error=sso`,
         // Вход заново (ASVS 7.5): сервер Smartup должен спросить пароль, а не войти по открытой сессии Smartup Web.
         ...(input.reauth ? { additionalParams: { prompt: 'login', max_age: '0' } } : {}),

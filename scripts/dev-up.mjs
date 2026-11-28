@@ -107,6 +107,20 @@ export function registerMockServers() {
   const servers = [
     ['mock', 'Ложный сервер (облако)', 'http://localhost:3190', ['--default', '--role-map', '{"director":"client_admin"}']],
     ['mock-dedicated', 'Ложный сервер (выделенный)', 'http://localhost:3191', []],
+    // OAuth 2.0 без OpenID Connect, как Biruni (план D2)
+    [
+      'mock-oauth2',
+      'Ложный сервер OAuth 2.0 (Biruni)',
+      'http://localhost:3198',
+      [
+        '--protocol',
+        'oauth2',
+        '--role-map',
+        '{"admin":"client_admin"}',
+        '--endpoints',
+        JSON.stringify({ authorization: 'http://localhost:3198/authorize', token: 'http://localhost:3198/token', userinfo: 'http://localhost:3198/userinfo' }),
+      ],
+    ],
   ];
   for (const [code, name, url, extra] of servers)
     execFileSync(

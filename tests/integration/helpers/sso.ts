@@ -67,6 +67,58 @@ export async function startMockOidc(code: string, port: number): Promise<MockSer
   };
 }
 
+/**
+ * Ложный сервер Smartup по OAuth 2.0 без OpenID Connect, как Biruni (/security/oauth/*, план D2): ответ токена без
+ * id_token, сведения о пользователе только по адресу userinfo с токеном доступа.
+ */
+export async function startMockOAuth2(code: string, port: number): Promise<MockServer & { tokenRequests(): URLSearchParams[] }> {
+  const server = new OAuth2Server();
+  await server.issuer.keys.generate('RS256');
+  await server.start(port, '127.0.0.1');
+  server.issuer.url = `http://localhost:${port}`;
+  let next: Claims = { sub: 'nobody' };
+  let authorize = new URLSearchParams();
+  const tokenBodies: URLSearchParams[] = [];
+  server.service.on(Events.BeforeAuthorizeRedirect, (_redirect: unknown, req: { url?: string; originalUrl?: string }) => {
+    authorize = new URL(req.originalUrl ?? req.url ?? '/', 'http://mock').searchParams;
+  });
+  server.service.on(Events.BeforeResponse, (response: { body: Record<string, unknown> }, req: { body?: Record<string, string> }) => {
+    delete response.body.id_token;
+    tokenBodies.push(new URLSearchParams(req.body ?? {}));
+  });
+  server.service.on(Events.BeforeUserinfo, (response: { body: Record<string, unknown> }) => {
+    response.body = { ...next };
+  });
+  return {
+    code,
+    url: server.issuer.url,
+    setNextClaims: (claims) => {
+      next = claims;
+    },
+    setIgnoresPrompt: () => undefined,
+    setOmitsAuthTime: () => undefined,
+    lastAuthorize: () => authorize,
+    tokenRequests: () => tokenBodies,
+    stop: () => server.stop(),
+  };
+}
+
+/** Регистрирует ложный сервер OAuth 2.0 (startMockOAuth2): явные адреса авторизации, токена и сведений о пользователе. */
+export async function registerMockOAuth2(mock: MockServer, opts: { isDefault?: boolean; roleMap?: Record<string, string> } = {}): Promise<void> {
+  await addServer(system, {
+    code: mock.code,
+    name: `Ложный ${mock.code}`,
+    baseUrl: mock.url,
+    issuer: mock.url,
+    clientId: 'hub',
+    clientSecret: 'mock-client-secret',
+    isDefault: opts.isDefault ?? false,
+    roleMap: opts.roleMap,
+    protocol: 'oauth2',
+    endpoints: { authorization: `${mock.url}/authorize`, token: `${mock.url}/token`, userinfo: `${mock.url}/userinfo` },
+  });
+}
+
 /** Регистрирует ложный сервер в реестре портала. Реестр очищается перед каждым тестом. */
 export async function registerMock(mock: MockServer, opts: { isDefault?: boolean; roleMap?: Record<string, string> } = {}): Promise<void> {
   await addServer(system, {

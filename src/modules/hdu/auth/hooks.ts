@@ -37,11 +37,16 @@ export type SignInNote = (userId: string, method: ClientSignInMethod, ip: string
 /** Способ входа клиента по пути точки входа библиотеки. Свой способ (sign-in/trusted) называет его сам в теле запроса. */
 function clientMethod(ctx: HookContext): ClientSignInMethod {
   const path = ctx?.path ?? '';
-  if (path.startsWith('/sso/')) return 'smartup';
+  if (path.startsWith('/sso/') || isOAuth2Callback(path)) return 'smartup';
   if (path.startsWith('/magic-link/')) return 'email_link';
   const via = (ctx?.body as { via?: unknown } | undefined)?.via;
   if (path === '/sign-in/trusted' && TRUSTED_SIGN_IN_WAYS.some((way) => way === via)) return via as ClientSignInMethod;
   return 'other';
+}
+
+/** Возврат с сервера Smartup по OAuth 2.0 без OpenID Connect (плагин genericOAuth, план D2). */
+function isOAuth2Callback(path: string): boolean {
+  return path.startsWith('/callback/');
 }
 
 /** Возврат с сервера Smartup после "Войти заново" (prompt=login, max_age=0), прошедший проверку auth_time (api/sso.ts). */
@@ -82,8 +87,10 @@ export function createSessionHooks(findStaff: StaffLookup, noteSignIn: SignInNot
         if (!staff) {
           // Пароль есть только у сотрудников. Клиент с паролем это ошибка в данных: не пускаем.
           if (path === PASSWORD_PATH) return false;
-          // Библиотека добавляет поля результата к своим данным сессии.
-          return { data: { freshAuthAt: clientAuthenticated(clientMethod(ctx), reauth) ? new Date() : null } };
+          // Библиотека добавляет поля результата к своим данным сессии. Вход по OAuth 2.0 свежий: страница входа Smartup
+          // (kernel /auth/oauth2) спрашивает пароль всегда, открытой сессии Smartup Web она не верит (план D2, решение 2).
+          const fresh = isOAuth2Callback(path) || clientAuthenticated(clientMethod(ctx), reauth);
+          return { data: { freshAuthAt: fresh ? new Date() : null } };
         }
         if (staff.state !== 'active' || staff.role === 'agent_bot') return false;
         if (!STAFF_SIGN_IN_PATHS.has(path)) return false;
@@ -148,6 +155,26 @@ export const accountHooks = {
     },
   },
 };
+
+/**
+ * После входа через сервер OAuth 2.0 (план D2): организация и членство по сведениям userinfo этого запроса, как
+ * provisionUserOnEveryLogin плагина sso делает для OIDC. Сбой здесь вход не ломает (core/provision.ts).
+ */
+export function createOAuth2AfterHook(
+  takeProfile: (code: string) => Record<string, unknown> | null,
+  provision: (data: { user: { id: string }; userInfo: Record<string, unknown>; provider: { providerId: string } }) => Promise<void>,
+) {
+  return createAuthMiddleware(async (ctx) => {
+    if (!isOAuth2Callback(ctx.path ?? '')) return;
+    // Путь может прийти шаблоном (/callback/:id): код сервера берётся из параметров запроса
+    const code = (ctx.params as { id?: unknown } | undefined)?.id;
+    if (typeof code !== 'string') return;
+    const userId = ctx.context.newSession?.user.id;
+    const profile = takeProfile(code);
+    if (!userId || !profile) return;
+    await provision({ user: { id: userId }, userInfo: profile, provider: { providerId: code } });
+  });
+}
 
 /** Запрос "запомнить это устройство" при проверке кода отклоняется: настройкой его не выключить. */
 export const beforeHook = createAuthMiddleware(async (ctx) => {

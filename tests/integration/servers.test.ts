@@ -81,7 +81,7 @@ test('сервер по умолчанию один', async () => {
   await addServer(system, { ...input, code: 'one', baseUrl: 'https://one.example', issuer: 'https://one.example', isDefault: true });
   await addServer(system, { ...input, code: 'two', baseUrl: 'https://two.example', issuer: 'https://two.example', isDefault: true });
   expect((await listServers(system)).filter((s) => s.isDefault).map((s) => s.code)).toEqual(['two']);
-  expect(await findLoginServer({})).toEqual({ code: 'two', name: 'ACME', host: 'two.example' });
+  expect(await findLoginServer({})).toEqual({ code: 'two', name: 'ACME', host: 'two.example', protocol: 'oidc' });
 });
 
 test('отключённый сервер не предлагается для входа и не передаётся библиотеке', async () => {

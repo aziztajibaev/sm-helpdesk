@@ -8,7 +8,7 @@ import { getSecretBox } from '@/security/secret-box';
 import { HduError } from '../error';
 import type { SsoServer } from '../auth/sso-providers';
 import { CONTEXT_ALGORITHMS, type ClientRole, type ContextKeyMode, type RecordState, type ServerIssue } from '../pref';
-import { type OidcEndpoints, serverChecks, servers } from '../schema';
+import { type OidcEndpoints, type ServerProtocol, serverChecks, servers } from '../schema';
 
 // Модуль hdu, слой core: реестр серверов Smartup. Операции с данными под ролью hub_auth.
 
@@ -45,6 +45,7 @@ export async function listSsoServers(): Promise<SsoServer[]> {
         clientId: servers.oauthClientId,
         sealed: servers.oauthClientSecret,
         endpoints: servers.oidcEndpoints,
+        protocol: servers.protocol,
       })
       .from(servers)
       .where(eq(servers.state, 'active'))
@@ -126,6 +127,8 @@ export type ServerInput = {
   clientSecret: string;
   isDefault: boolean;
   roleMap?: Record<string, ClientRole>;
+  /** Протокол входа (план D2). Не задан: oidc. */
+  protocol?: ServerProtocol;
   endpoints?: OidcEndpoints;
 };
 
@@ -150,6 +153,7 @@ export async function saveServer(
       oauthClientId: input.clientId,
       oauthClientSecret: sealed,
       oidcEndpoints: input.endpoints ?? null,
+      protocol: input.protocol ?? 'oidc',
       roleMap: input.roleMap ?? {},
       isDefault: input.isDefault,
     };
@@ -237,6 +241,7 @@ export type ServerDetails = ServerRow & {
   issuer: string;
   clientId: string;
   roleMap: Record<string, ClientRole>;
+  protocol: ServerProtocol;
   endpoints: OidcEndpoints | null;
   widget: ServerWidget;
 };
@@ -248,6 +253,7 @@ export async function readServer(actor: Actor, code: string): Promise<ServerDeta
     issuer: servers.issuer,
     clientId: servers.oauthClientId,
     roleMap: servers.roleMap,
+    protocol: servers.protocol,
     endpoints: servers.oidcEndpoints,
     contextIssuer: servers.contextIssuer,
     contextKeyMode: servers.contextKeyMode,
@@ -261,12 +267,13 @@ export async function readServer(actor: Actor, code: string): Promise<ServerDeta
   );
   const row = rows[0];
   if (!row) return null;
-  const { issuer, clientId, roleMap, endpoints, contextIssuer, contextKeyMode, contextJwksUrl, hasContextSecret, embedKey, embedOrigins, ...rest } = row;
+  const { issuer, clientId, roleMap, protocol, endpoints, contextIssuer, contextKeyMode, contextJwksUrl, hasContextSecret, embedKey, embedOrigins, ...rest } = row;
   return {
     ...toRow(rest),
     issuer,
     clientId,
     roleMap,
+    protocol,
     endpoints,
     widget: { contextIssuer, contextKeyMode, contextJwksUrl, hasContextSecret, embedKey, embedOrigins },
   };
@@ -347,10 +354,10 @@ export async function updateServerRow(actor: Actor, code: string, patch: ServerP
 export async function readServerForCheck(
   actor: Actor,
   code: string,
-): Promise<{ serverId: string; issuer: string; endpoints: OidcEndpoints | null } | null> {
+): Promise<{ serverId: string; issuer: string; protocol: ServerProtocol; endpoints: OidcEndpoints | null } | null> {
   const rows = await withIdentity(actor, (tx) =>
     tx
-      .select({ serverId: servers.serverId, issuer: servers.issuer, endpoints: servers.oidcEndpoints })
+      .select({ serverId: servers.serverId, issuer: servers.issuer, protocol: servers.protocol, endpoints: servers.oidcEndpoints })
       .from(servers)
       .where(eq(servers.code, code))
       .limit(1),
@@ -373,10 +380,10 @@ export async function saveServerCheck(actor: Actor, serverId: string, result: { 
 }
 
 /** Действующие серверы для страницы входа: код, название, адрес Smartup. Без секретов. */
-export async function readActiveServers(): Promise<{ code: string; name: string; baseUrl: string; isDefault: boolean }[]> {
+export async function readActiveServers(): Promise<{ code: string; name: string; baseUrl: string; isDefault: boolean; protocol: ServerProtocol }[]> {
   return withIdentity(SYSTEM, (tx) =>
     tx
-      .select({ code: servers.code, name: servers.name, baseUrl: servers.baseUrl, isDefault: servers.isDefault })
+      .select({ code: servers.code, name: servers.name, baseUrl: servers.baseUrl, isDefault: servers.isDefault, protocol: servers.protocol })
       .from(servers)
       .where(eq(servers.state, 'active')),
   );
