@@ -3,7 +3,7 @@ import { Link } from '@/i18n/navigation';
 import { currentClientName } from '@/modules/hdu/api';
 import { Alert } from '@/ui/components/alert';
 import { Button, buttonVariants } from '@/ui/components/button';
-import { Card, CardContent, CardHeader } from '@/ui/components/card';
+import { AuthCard, AuthCardContent, AuthCardHeader } from '@/ui/auth/AuthCard';
 import { confirmEmailAction } from './actions';
 import { firstParam } from '@/lib/search-params';
 
@@ -26,13 +26,13 @@ export default async function ConfirmEmailPage({ searchParams }: PageProps<'/[lo
   const tAuth = await getTranslations('auth');
 
   return (
-    <Card>
-      <CardHeader>
-        <h1 className="text-xl font-semibold">{t('title')}</h1>
+    <AuthCard>
+      <AuthCardHeader>
+        <h1>{t('title')}</h1>
         {canConfirm && <p className="text-secondary-foreground">{t('text')}</p>}
         {canConfirm && name && <p className="text-sm text-secondary-foreground">{t('account', { name })}</p>}
-      </CardHeader>
-      <CardContent className="flex flex-col gap-4">
+      </AuthCardHeader>
+      <AuthCardContent>
         {done && (
           <>
             <Alert tone="success">{t('done')}</Alert>
@@ -66,7 +66,7 @@ export default async function ConfirmEmailPage({ searchParams }: PageProps<'/[lo
             </Button>
           </form>
         )}
-      </CardContent>
-    </Card>
+      </AuthCardContent>
+    </AuthCard>
   );
 }

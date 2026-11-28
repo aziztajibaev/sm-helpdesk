@@ -10,6 +10,7 @@ export default async function AuthLayout({ children }: LayoutProps<'/[locale]'>)
   const policy = await getPolicyVersion();
   return (
     <AuthShell
+      scene
       footer={
         policy && (
           <Link href="/legal/privacy" className="font-medium text-link underline-offset-4 hover:underline">

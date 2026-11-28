@@ -4836,6 +4836,63 @@
         "already_done": "Allaqachon hisobga olingan.",
         "rate_limited": "Urinishlar juda ko'p. Keyinroq takrorlang."
       }
+    },
+    "page": {
+      "site": "Smartup sayti",
+      "supportHours": "Qoʻllab-quvvatlash: du-ju 08:00-20:00, sh 09:00-17:00",
+      "supportPhone": "+998 71 203-03-05",
+      "greeting": {
+        "neutral": "Assalomu alaykum",
+        "morning": "Xayrli tong",
+        "day": "Xayrli kun",
+        "evening": "Xayrli kech",
+        "night": "Xayrli tun"
+      },
+      "subtitle": "Qoʻllab-quvvatlashga savol berish uchun kiring",
+      "staffSubtitle": "Smartup qoʻllab-quvvatlash xizmatining ish joyi",
+      "showcase": {
+        "region": "Portal imkoniyatlari",
+        "pause": "Koʻrsatishni toʻxtatish",
+        "play": "Koʻrsatishni davom ettirish",
+        "sample": "Ekrandagi maʼlumotlar - namuna",
+        "slides": {
+          "tickets": {
+            "tab": "Murojaatlar",
+            "kicker": "Murojaatlar",
+            "title": "Qoʻllab-quvvatlashga savol bir daqiqada",
+            "text": "Muammoni yozing va ekran rasmini qoʻshing. Javob muddati darhol koʻrinadi."
+          },
+          "solutions": {
+            "tab": "Yechimlar",
+            "kicker": "Yechimlar",
+            "title": "Allaqachon yordam bergan javoblar",
+            "text": "Savol yozayotganingizda portal oʻxshash yechimlarni qidiradi."
+          },
+          "tez": {
+            "tab": "Tez",
+            "kicker": "Tez",
+            "title": "Yordamchi darhol javob beradi",
+            "text": "Yordam bermasa - Tez murojaatni xodimga topshiradi."
+          }
+        },
+        "stage": {
+          "tickets": "Murojaatlarim",
+          "ticket1": "Yuk xati chop etilmayapti",
+          "ticket2": "Smenani yopishda xato",
+          "ticket3": "Yangi foydalanuvchi",
+          "statusWork": "Ishda",
+          "statusWait": "Javobingiz kutilmoqda",
+          "statusDone": "Hal qilindi",
+          "article": "Yuk xatini qayta chop etish",
+          "step1": "Yuk xatini oching",
+          "step2": "«Chop etish»ni bosing",
+          "step3": "Printerni tanlang",
+          "question": "Yuk xati chop etilmayapti",
+          "answer": "Bu avval hal qilinganga oʻxshaydi. Yechimni oching.",
+          "helped": "Yordam berdi",
+          "notHelped": "Yordam bermadi"
+        }
+      }
     }
   },
   "mail": {

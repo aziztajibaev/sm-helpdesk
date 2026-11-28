@@ -4,7 +4,7 @@ import { firstParam } from '@/lib/search-params';
 import { csatLinkNumber } from '@/modules/hdt/api';
 import { Alert } from '@/ui/components/alert';
 import { Button, buttonVariants } from '@/ui/components/button';
-import { Card, CardContent, CardHeader } from '@/ui/components/card';
+import { AuthCard, AuthCardContent, AuthCardHeader } from '@/ui/auth/AuthCard';
 import { Label } from '@/ui/components/label';
 import { Select } from '@/ui/components/select';
 import { Textarea } from '@/ui/components/textarea';
@@ -33,31 +33,31 @@ export default async function RatePage({ searchParams }: PageProps<'/[locale]/ra
 
   if (firstParam(params.done) === '1')
     return (
-      <Card>
-        <CardContent className="flex flex-col gap-4 pt-6">
+      <AuthCard>
+        <AuthCardContent>
           <Alert tone="success">{t('done')}</Alert>
           {home}
-        </CardContent>
-      </Card>
+        </AuthCardContent>
+      </AuthCard>
     );
 
   if (!valid)
     return (
-      <Card>
-        <CardContent className="flex flex-col gap-4 pt-6">
+      <AuthCard>
+        <AuthCardContent>
           <Alert tone="danger">{t(`errors.${error ?? 'link_invalid'}`)}</Alert>
           {home}
-        </CardContent>
-      </Card>
+        </AuthCardContent>
+      </AuthCard>
     );
 
   return (
-    <Card>
-      <CardHeader>
-        <h1 className="text-xl font-semibold">{t('title', { number })}</h1>
+    <AuthCard>
+      <AuthCardHeader>
+        <h1>{t('title', { number })}</h1>
         <p className="text-secondary-foreground">{t('text', { score })}</p>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-4">
+      </AuthCardHeader>
+      <AuthCardContent>
         {error && <Alert tone="danger">{t(`errors.${error}`)}</Alert>}
         <form action={rateByLinkAction} className="flex flex-col gap-4">
           <input type="hidden" name="token" value={token} />
@@ -85,7 +85,7 @@ export default async function RatePage({ searchParams }: PageProps<'/[locale]/ra
             {t('submit')}
           </Button>
         </form>
-      </CardContent>
-    </Card>
+      </AuthCardContent>
+    </AuthCard>
   );
 }

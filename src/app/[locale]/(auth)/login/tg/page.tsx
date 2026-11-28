@@ -1,7 +1,7 @@
 import { getTranslations } from 'next-intl/server';
 import { Alert } from '@/ui/components/alert';
 import { Button } from '@/ui/components/button';
-import { Card, CardContent, CardHeader } from '@/ui/components/card';
+import { AuthCard, AuthCardContent, AuthCardHeader } from '@/ui/auth/AuthCard';
 import { completeTelegramLoginAction } from './actions';
 import { firstParam } from '@/lib/search-params';
 
@@ -15,12 +15,12 @@ export default async function TelegramLoginPage({ searchParams }: PageProps<'/[l
   const invalid = firstParam(params.error) === 'link_invalid' || !token;
 
   return (
-    <Card>
-      <CardHeader>
-        <h1 className="text-xl font-semibold">{t('title')}</h1>
+    <AuthCard>
+      <AuthCardHeader>
+        <h1>{t('title')}</h1>
         {!invalid && <p className="text-secondary-foreground">{t('text')}</p>}
-      </CardHeader>
-      <CardContent className="flex flex-col gap-4">
+      </AuthCardHeader>
+      <AuthCardContent>
         {invalid ? (
           <Alert tone="danger">{t('invalid')}</Alert>
         ) : (
@@ -34,7 +34,7 @@ export default async function TelegramLoginPage({ searchParams }: PageProps<'/[l
           </form>
           </>
         )}
-      </CardContent>
-    </Card>
+      </AuthCardContent>
+    </AuthCard>
   );
 }

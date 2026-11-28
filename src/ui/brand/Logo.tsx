@@ -1,4 +1,5 @@
 import { cn } from '@/ui/cn';
+import { LiveLogo } from './LiveLogo';
 import { LOGO_ASSETS } from './tez-assets';
 
 /**
@@ -25,7 +26,10 @@ export function Logo({ onDark, withProductName = false, className }: { onDark?: 
   };
   return (
     <span className={cn('inline-flex items-center gap-2', className)}>
-      {onDark === undefined ? (
+      {/* Тёмная шапка: живой логотип по образцу Smartup Web (раз в 3 минуты Тез облетает логотип) */}
+      {onDark === true ? (
+        <LiveLogo />
+      ) : onDark === undefined ? (
         <>
           {image(false, 'dark:hidden')}
           {image(true, 'hidden dark:block')}

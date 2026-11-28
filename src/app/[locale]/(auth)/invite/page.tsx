@@ -2,7 +2,7 @@ import { getLocale, getTranslations } from 'next-intl/server';
 import { describeInvitation, signedInName } from '@/modules/hdu/api';
 import { Alert } from '@/ui/components/alert';
 import { Button, buttonVariants } from '@/ui/components/button';
-import { Card, CardContent, CardHeader } from '@/ui/components/card';
+import { AuthCard, AuthCardContent, AuthCardHeader } from '@/ui/auth/AuthCard';
 import { FormField } from '@/ui/components/form-field';
 import { acceptInvitationAction, signOutForInvitationAction } from './actions';
 import { firstParam } from '@/lib/search-params';
@@ -23,23 +23,23 @@ export default async function InvitePage({ searchParams }: PageProps<'/[locale]/
 
   if (!invitation)
     return (
-      <Card>
-        <CardHeader>
-          <h1 className="text-xl font-semibold">{t('invalidTitle')}</h1>
-        </CardHeader>
-        <CardContent>
+      <AuthCard>
+        <AuthCardHeader>
+          <h1>{t('invalidTitle')}</h1>
+        </AuthCardHeader>
+        <AuthCardContent>
           <Alert tone="danger">{t(error === 'email_taken' ? 'taken' : 'invalid')}</Alert>
-        </CardContent>
-      </Card>
+        </AuthCardContent>
+      </AuthCard>
     );
 
   return (
-    <Card>
-      <CardHeader>
-        <h1 className="text-xl font-semibold wrap-anywhere">{t('title', { orgName: invitation.orgName })}</h1>
+    <AuthCard>
+      <AuthCardHeader>
+        <h1 className="wrap-anywhere">{t('title', { orgName: invitation.orgName })}</h1>
         <p className="text-secondary-foreground wrap-anywhere">{t('text', { email: invitation.email })}</p>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-4">
+      </AuthCardHeader>
+      <AuthCardContent>
         {error === 'rate_limited' && <Alert tone="danger">{tAuth('tooOften')}</Alert>}
         {!invitation.needsName && <p className="text-sm text-secondary-foreground">{t('existingAccount')}</p>}
         {error === 'sign_in_required' && (
@@ -68,7 +68,7 @@ export default async function InvitePage({ searchParams }: PageProps<'/[locale]/
           {invitation.needsName && <FormField name="name" label={t('name')} autoComplete="name" maxLength={120} required />}
           <Button type="submit">{t('submit')}</Button>
         </form>
-      </CardContent>
-    </Card>
+      </AuthCardContent>
+    </AuthCard>
   );
 }

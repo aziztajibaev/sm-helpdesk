@@ -18,6 +18,24 @@ export type TezAsset = keyof typeof TEZ_ASSETS;
 export const TEZ_POSES = { virazh: 'pose-virazh.svg' } as const;
 export type TezPose = keyof typeof TEZ_POSES;
 
+/**
+ * Тез из четырёх частей для живого логотипа в тёмной шапке (образец Smartup Web, поставка «Главная и навигация»,
+ * prototype/assets/f-*.svg). Хвост и тело белые (вариант для тёмного фона), крылья машут отдельно.
+ * Файлы не перерисовываются: копии из docs/brand/tez/parts.
+ */
+export const TEZ_PARTS = {
+  tail: 'f-tl-inv.svg',
+  wingLeft: 'f-wl.svg',
+  wingRight: 'f-wr.svg',
+  body: 'f-bd-inv.svg',
+} as const;
+
+/** Хвост и тело Теза для светлого фона (чёрные): сцена страницы входа в светлой теме. Крылья те же, что в TEZ_PARTS. */
+export const TEZ_PARTS_LIGHT = {
+  tail: 'f-tl.svg',
+  body: 'f-bd.svg',
+} as const;
+
 /** Меньше этого размера Тез не ставится. */
 export const TEZ_MIN_SIZE = 16;
 /** До этого размера включительно берётся значок, выше основной Тез с перьями. */

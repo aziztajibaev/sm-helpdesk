@@ -4836,6 +4836,63 @@
         "already_done": "Already counted.",
         "rate_limited": "Too many attempts. Try again later."
       }
+    },
+    "page": {
+      "site": "Smartup website",
+      "supportHours": "Support: Mon-Fri 08:00-20:00, Sat 09:00-17:00",
+      "supportPhone": "+998 71 203-03-05",
+      "greeting": {
+        "neutral": "Hello",
+        "morning": "Good morning",
+        "day": "Good afternoon",
+        "evening": "Good evening",
+        "night": "Good night"
+      },
+      "subtitle": "Sign in to ask support a question",
+      "staffSubtitle": "Smartup support workspace",
+      "showcase": {
+        "region": "What the portal does",
+        "pause": "Pause",
+        "play": "Play",
+        "sample": "Sample data on screen",
+        "slides": {
+          "tickets": {
+            "tab": "Requests",
+            "kicker": "Requests",
+            "title": "Ask support in a minute",
+            "text": "Describe the problem and attach a screenshot. The reply time shows right away."
+          },
+          "solutions": {
+            "tab": "Solutions",
+            "kicker": "Solutions",
+            "title": "Answers that already helped",
+            "text": "While you type, the portal looks for similar solutions."
+          },
+          "tez": {
+            "tab": "Tez",
+            "kicker": "Tez",
+            "title": "The assistant replies at once",
+            "text": "Not helpful? Tez hands the request to a support agent."
+          }
+        },
+        "stage": {
+          "tickets": "My requests",
+          "ticket1": "Waybill does not print",
+          "ticket2": "Error when closing a shift",
+          "ticket3": "New user",
+          "statusWork": "In progress",
+          "statusWait": "Waiting for you",
+          "statusDone": "Solved",
+          "article": "How to reprint a waybill",
+          "step1": "Open the waybill",
+          "step2": "Press \"Print\"",
+          "step3": "Choose a printer",
+          "question": "Waybill does not print",
+          "answer": "Looks like this was solved before. Open the solution.",
+          "helped": "Helped",
+          "notHelped": "Did not help"
+        }
+      }
     }
   },
   "mail": {

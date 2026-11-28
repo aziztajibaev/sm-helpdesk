@@ -49,6 +49,48 @@
   --sm-pill-bl-bg: #E2F4FB;
   --sm-pill-tl-fg: #0E8577;
   --sm-pill-tl-bg: #E2F7F4;
+
+  /* Цвета бренда из живого логотипа образца (shell.css, вариант lg-D). Одинаковы в обеих темах:
+     логотип стоит в тёмной шапке. Только для элементов бренда, не для интерфейса. */
+  --hub-brand-green: #3ECF8E;
+  --hub-brand-teal: #1FB5C9;
+  --hub-brand-sky: #79CBE9;
+  --hub-brand-white: #FFFFFF;
+  --hub-brand-glow: rgba(31, 181, 201, .5);
+
+  /* Страница входа: сцена из образца «Авторизация» (prototype/assets/auth.css). Подложка, стекло, тени. */
+  --hub-scene: #EBF1EF;
+  --hub-glass: rgba(255, 255, 255, .92);
+  --hub-scene-air-shadow: rgba(11, 17, 20, .26);
+  --hub-scene-win-shadow-1: rgba(11, 17, 20, .28);
+  --hub-scene-win-shadow-2: rgba(11, 17, 20, .16);
+  --hub-scene-win-edge: rgba(11, 17, 20, .08);
+  --hub-scene-tab-shadow: rgba(11, 17, 20, .16);
+  /* Свет: дневной блик сверху слева и тень снизу справа */
+  --hub-scene-lit: rgba(255, 255, 255, .36);
+  --hub-scene-lit-none: rgba(255, 255, 255, 0);
+  --hub-scene-shade: rgba(20, 40, 50, .07);
+  --hub-scene-shade-none: rgba(20, 40, 50, 0);
+  /* Машины: кузова, стекло, тень */
+  --hub-scene-car: #FFFFFF;
+  --hub-scene-car-blue: #2EAEDC;
+  --hub-scene-car-green: #5DD49D;
+  --hub-scene-car-gray: #5A676F;
+  --hub-scene-car-glass: rgba(20, 25, 26, .3);
+  --hub-scene-car-glass-none: rgba(20, 25, 26, 0);
+  --hub-scene-car-shadow: rgba(11, 17, 20, .22);
+  --hub-scene-car-edge: rgba(20, 25, 26, .1);
+  /* Ночь: фары, стоп-сигналы, фонари */
+  --hub-scene-beam: rgba(255, 246, 220, .95);
+  --hub-scene-beam-mid: rgba(255, 232, 180, .45);
+  --hub-scene-beam-none: rgba(255, 232, 180, 0);
+  --hub-scene-tail: #FF4A3D;
+  --hub-scene-tail-glow: rgba(255, 60, 40, .75);
+  --hub-scene-lamp-1: rgba(255, 236, 190, 1);
+  --hub-scene-lamp-2: rgba(255, 226, 160, .9);
+  --hub-scene-lamp-3: rgba(255, 206, 120, .42);
+  --hub-scene-lamp-4: rgba(255, 190, 100, .16);
+  --hub-scene-lamp-5: rgba(255, 190, 100, 0);
 }
 
 /* Слой 1. Smartup Web, тёмная тема */
@@ -72,6 +114,13 @@
   --sm-amb: #F5C16C;
   --sm-ambbg: rgba(245, 193, 108, .16);
   --sm-shadow: rgba(0, 0, 0, .5);
+
+  --hub-scene: #10181A;
+  --hub-glass: rgba(20, 25, 26, .88);
+  --hub-scene-air-shadow: rgba(0, 0, 0, .55);
+  --hub-scene-win-shadow-1: rgba(0, 0, 0, .7);
+  --hub-scene-win-shadow-2: rgba(0, 0, 0, .4);
+  --hub-scene-win-edge: rgba(255, 255, 255, .1);
 }
 
 /* ---------------------------------------------------------------------------
@@ -121,6 +170,71 @@
   --hub-label-blue-bg: transparent;
   --hub-label-teal-fg: #6FD6C9;
   --hub-label-teal-bg: transparent;
+}
+
+/* Цвета бренда для живого логотипа (src/ui/brand/live-logo.css). Не классы Tailwind: в экранах их нет. */
+:root {
+  --brand-green: var(--hub-brand-green);
+  --brand-teal: var(--hub-brand-teal);
+  --brand-sky: var(--hub-brand-sky);
+  --brand-white: var(--hub-brand-white);
+  --brand-glow: var(--hub-brand-glow);
+}
+
+/* Страница входа (src/ui/auth/auth-page.css): цвета слоя 1 под своими именами. Не классы Tailwind:
+   @theme inline не выпускает переменные, а файлу стилей нужны значения. Тёмная тема меняется в слое 1. */
+:root {
+  --auth-bg: var(--sm-bg);
+  --auth-card: var(--sm-card);
+  --auth-ink: var(--sm-ink);
+  --auth-ink2: var(--sm-ink2);
+  --auth-ink3: var(--hub-muted-fg);
+  --auth-line: var(--sm-line2);
+  --auth-soft: var(--sm-soft);
+  --auth-pri: var(--sm-pri);
+  --auth-on-pri: var(--hub-on-primary);
+  --auth-link: var(--sm-link);
+  --auth-ring: var(--sm-pri);
+  --auth-tint: var(--sm-tint);
+  --auth-tintink: var(--sm-tintink);
+  --auth-shadow: var(--sm-shadow);
+  --auth-glass: var(--hub-glass);
+  --auth-header: var(--sm-header);
+  --auth-label-blue-fg: var(--hub-label-blue-fg);
+  --auth-label-blue-bg: var(--hub-label-blue-bg);
+  --auth-label-orange-fg: var(--hub-label-orange-fg);
+  --auth-label-orange-bg: var(--hub-label-orange-bg);
+  --auth-label-green-fg: var(--hub-label-green-fg);
+  --auth-label-green-bg: var(--hub-label-green-bg);
+
+  --scene: var(--hub-scene);
+  --scene-air-shadow: var(--hub-scene-air-shadow);
+  --scene-win-shadow-1: var(--hub-scene-win-shadow-1);
+  --scene-win-shadow-2: var(--hub-scene-win-shadow-2);
+  --scene-win-edge: var(--hub-scene-win-edge);
+  --scene-tab-shadow: var(--hub-scene-tab-shadow);
+  --scene-lit: var(--hub-scene-lit);
+  --scene-lit-none: var(--hub-scene-lit-none);
+  --scene-shade: var(--hub-scene-shade);
+  --scene-shade-none: var(--hub-scene-shade-none);
+  --scene-car: var(--hub-scene-car);
+  --scene-car-blue: var(--hub-scene-car-blue);
+  --scene-car-green: var(--hub-scene-car-green);
+  --scene-car-gray: var(--hub-scene-car-gray);
+  --scene-car-glass: var(--hub-scene-car-glass);
+  --scene-car-glass-none: var(--hub-scene-car-glass-none);
+  --scene-car-shadow: var(--hub-scene-car-shadow);
+  --scene-car-edge: var(--hub-scene-car-edge);
+  --scene-beam: var(--hub-scene-beam);
+  --scene-beam-mid: var(--hub-scene-beam-mid);
+  --scene-beam-none: var(--hub-scene-beam-none);
+  --scene-tail: var(--hub-scene-tail);
+  --scene-tail-glow: var(--hub-scene-tail-glow);
+  --scene-lamp-1: var(--hub-scene-lamp-1);
+  --scene-lamp-2: var(--hub-scene-lamp-2);
+  --scene-lamp-3: var(--hub-scene-lamp-3);
+  --scene-lamp-4: var(--hub-scene-lamp-4);
+  --scene-lamp-5: var(--hub-scene-lamp-5);
 }
 
 /* Тёмная тема включается классом dark на корневом элементе */
@@ -236,6 +350,14 @@
 /* Кабинет клиента: сначала телефон. Крупнее текст и цель нажатия не меньше 44 px. */
 [data-zone="client"] {
   --spacing-control: 44px;
+  --text-base: 16px;
+}
+
+/* Страницы входа: размеры образца Smartup Web «Авторизация» - поле и главная кнопка 52 px, скругление 12 px */
+[data-zone="auth"] {
+  --spacing-control: 52px;
+  --spacing-field: 52px;
+  --radius-control: 12px;
   --text-base: 16px;
 }
 

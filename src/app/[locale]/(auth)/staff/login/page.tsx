@@ -5,7 +5,7 @@ import { getEnv } from '@/env';
 import type { Locale } from '@/i18n/locales';
 import { currentStaff, safeReturnPath } from '@/modules/hdu/api';
 import { Alert } from '@/ui/components/alert';
-import { Card, CardContent, CardHeader } from '@/ui/components/card';
+import { AuthCard, AuthCardContent, AuthCardHeader } from '@/ui/auth/AuthCard';
 import { StaffLoginForm } from './StaffLoginForm';
 import { firstParam } from '@/lib/search-params';
 
@@ -20,11 +20,11 @@ export default async function StaffLoginPage({ searchParams }: PageProps<'/[loca
 
   const t = await getTranslations('auth.staff.login');
   return (
-    <Card>
-      <CardHeader>
-        <h1 className="text-xl font-semibold">{t('title')}</h1>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-4">
+    <AuthCard>
+      <AuthCardHeader>
+        <h1>{t('title')}</h1>
+      </AuthCardHeader>
+      <AuthCardContent>
         {firstParam(params.setup) === '1' && <Alert tone="success">{t('setupDone')}</Alert>}
         {reauth && <Alert tone="info">{t('reauth')}</Alert>}
         <StaffLoginForm
@@ -44,7 +44,7 @@ export default async function StaffLoginPage({ searchParams }: PageProps<'/[loca
             startOver: t('startOver'),
           }}
         />
-      </CardContent>
-    </Card>
+      </AuthCardContent>
+    </AuthCard>
   );
 }

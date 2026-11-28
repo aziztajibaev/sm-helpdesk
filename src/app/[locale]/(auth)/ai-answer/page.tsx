@@ -4,7 +4,7 @@ import { firstParam } from '@/lib/search-params';
 import { aiLinkInfo } from '@/modules/hdt/api/ai-link';
 import { Alert } from '@/ui/components/alert';
 import { Button, buttonVariants } from '@/ui/components/button';
-import { Card, CardContent, CardHeader } from '@/ui/components/card';
+import { AuthCard, AuthCardContent, AuthCardHeader } from '@/ui/auth/AuthCard';
 import { aiAnswerAction } from './actions';
 
 // Ответ на сообщение Теза по ссылке из письма (план M5b, задача 6; FR-NT-11, FR-EM-12; пункт 7 проверки на
@@ -26,38 +26,38 @@ export default async function AiAnswerPage({ searchParams }: PageProps<'/[locale
   const done = DONE.find((code) => code === firstParam(params.done));
   if (done)
     return (
-      <Card>
-        <CardContent className="flex flex-col gap-4 pt-6">
+      <AuthCard>
+        <AuthCardContent>
           <Alert tone="success">{t(`done.${done}`)}</Alert>
           {home}
-        </CardContent>
-      </Card>
+        </AuthCardContent>
+      </AuthCard>
     );
   const token = firstParam(params.t);
   const error = ERRORS.find((code) => code === firstParam(params.error));
   const info = token ? await aiLinkInfo(token) : null;
   if (!info || !info.ok)
     return (
-      <Card>
-        <CardContent className="flex flex-col gap-4 pt-6">
+      <AuthCard>
+        <AuthCardContent>
           <Alert tone="danger">{t(`errors.${error ?? (info && !info.ok ? info.code : 'link_invalid')}`)}</Alert>
           {home}
-        </CardContent>
-      </Card>
+        </AuthCardContent>
+      </AuthCard>
     );
   return (
-    <Card>
-      <CardHeader>
-        <h1 className="text-xl font-semibold">{t('title', { number: info.number })}</h1>
+    <AuthCard>
+      <AuthCardHeader>
+        <h1>{t('title', { number: info.number })}</h1>
         <p className="text-secondary-foreground">{info.choice === 'helped' ? t('helped') : t('needStaff')}</p>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-4">
+      </AuthCardHeader>
+      <AuthCardContent>
         {error && <Alert tone="danger">{t(`errors.${error}`)}</Alert>}
         <form action={aiAnswerAction}>
           <input type="hidden" name="token" value={token} />
           <Button type="submit">{info.choice === 'helped' ? t('confirmHelped') : t('confirmStaff')}</Button>
         </form>
-      </CardContent>
-    </Card>
+      </AuthCardContent>
+    </AuthCard>
   );
 }

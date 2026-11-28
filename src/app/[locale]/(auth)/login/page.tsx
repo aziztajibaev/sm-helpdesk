@@ -7,7 +7,8 @@ import { Link } from '@/i18n/navigation';
 import { describeLoginServer, getBotLink, safeReturnPath, signedInKind } from '@/modules/hdu/api';
 import { Alert } from '@/ui/components/alert';
 import { buttonVariants } from '@/ui/components/button';
-import { Card, CardContent, CardHeader } from '@/ui/components/card';
+import { AuthCard, AuthCardContent, AuthCardHeader } from '@/ui/auth/AuthCard';
+import { Greeting } from '@/ui/auth/Greeting';
 import { cn } from '@/ui/cn';
 import { forgetServerAction } from './actions';
 import { LoginLinkForm } from './LoginLinkForm';
@@ -40,14 +41,25 @@ export default async function LoginPage({ searchParams }: PageProps<'/[locale]/l
   const startHref = `/${locale}/login/smartup?next=${encodeURIComponent(next)}${reauth ? '&reauth=1' : ''}`;
   const botLink = await getBotLink();
 
+  const tp = await getTranslations('auth.page');
   return (
-    <Card>
-      <CardHeader>
+    <AuthCard>
+      <AuthCardHeader>
         <WidgetFragmentCapture />
-        <h1 className="text-xl font-semibold">{t('title')}</h1>
-        <p className="text-secondary-foreground">{t('intro')}</p>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-4">
+        {/* Дата и приветствие по времени суток, как в образце Smartup Web (1.01); заголовок страницы - в title */}
+        <Greeting
+          locale={locale}
+          labels={{
+            neutral: tp('greeting.neutral'),
+            morning: tp('greeting.morning'),
+            day: tp('greeting.day'),
+            evening: tp('greeting.evening'),
+            night: tp('greeting.night'),
+          }}
+          subtitle={tp('subtitle')}
+        />
+      </AuthCardHeader>
+      <AuthCardContent>
         {/* Действие в профиле попросило недавний вход (ASVS 7.5, решение 0067): человек вышел и входит снова. */}
         {reauth && <Alert tone="info">{t('reauth')}</Alert>}
         {error && (
@@ -68,11 +80,13 @@ export default async function LoginPage({ searchParams }: PageProps<'/[locale]/l
 
         {(server.state === 'default' || server.state === 'remembered') && (
           // Обычная ссылка: вход начинает обработчик /login/smartup (см. его комментарий).
-          <a href={startHref} className={cn(buttonVariants(), 'h-auto min-h-control flex-col gap-0 py-2')}>
+          <a href={startHref} className={cn(buttonVariants(), 'h-auto min-h-control flex-col gap-0 py-2 text-base')}>
             <span>{t('signInWithSmartup')}</span>
             {server.state === 'remembered' && <span className="text-sm font-medium opacity-90">{server.host}</span>}
           </a>
         )}
+
+        <p className="text-center text-sm text-secondary-foreground">{t('intro')}</p>
 
         {(server.state === 'remembered' || server.state === 'unavailable') && (
           <form action={forgetServerAction}>
@@ -145,7 +159,7 @@ export default async function LoginPage({ searchParams }: PageProps<'/[locale]/l
             {t('staffLink')}
           </Link>
         </p>
-      </CardContent>
-    </Card>
+      </AuthCardContent>
+    </AuthCard>
   );
 }

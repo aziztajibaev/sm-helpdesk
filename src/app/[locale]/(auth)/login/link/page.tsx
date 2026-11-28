@@ -2,7 +2,7 @@ import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import { Alert } from '@/ui/components/alert';
 import { Button, buttonVariants } from '@/ui/components/button';
-import { Card, CardContent, CardHeader } from '@/ui/components/card';
+import { AuthCard, AuthCardContent, AuthCardHeader } from '@/ui/auth/AuthCard';
 import { completeLoginLinkAction } from './actions';
 import { firstParam } from '@/lib/search-params';
 
@@ -16,12 +16,12 @@ export default async function LoginLinkPage({ searchParams }: PageProps<'/[local
   const invalid = firstParam(params.error) === 'link_invalid' || !token;
 
   return (
-    <Card>
-      <CardHeader>
-        <h1 className="text-xl font-semibold">{t('page.title')}</h1>
+    <AuthCard>
+      <AuthCardHeader>
+        <h1>{t('page.title')}</h1>
         {!invalid && <p className="text-secondary-foreground">{t('page.text')}</p>}
-      </CardHeader>
-      <CardContent className="flex flex-col gap-4">
+      </AuthCardHeader>
+      <AuthCardContent>
         {invalid ? (
           <>
             <Alert tone="danger">{t('page.invalid')}</Alert>
@@ -41,7 +41,7 @@ export default async function LoginLinkPage({ searchParams }: PageProps<'/[local
           </form>
           </>
         )}
-      </CardContent>
-    </Card>
+      </AuthCardContent>
+    </AuthCard>
   );
 }

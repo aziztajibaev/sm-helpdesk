@@ -1,7 +1,7 @@
 import { getTranslations } from 'next-intl/server';
 import { describeStaffInvitation } from '@/modules/hdu/api';
 import { Alert } from '@/ui/components/alert';
-import { Card, CardContent, CardHeader } from '@/ui/components/card';
+import { AuthCard, AuthCardContent, AuthCardHeader } from '@/ui/auth/AuthCard';
 import { StaffSetupForm } from './StaffSetupForm';
 import { firstParam } from '@/lib/search-params';
 
@@ -14,23 +14,23 @@ export default async function StaffSetupPage({ searchParams }: PageProps<'/[loca
 
   if (!invitation)
     return (
-      <Card>
-        <CardHeader>
-          <h1 className="text-xl font-semibold">{t('invalidTitle')}</h1>
-        </CardHeader>
-        <CardContent>
+      <AuthCard>
+        <AuthCardHeader>
+          <h1>{t('invalidTitle')}</h1>
+        </AuthCardHeader>
+        <AuthCardContent>
           <Alert tone="danger">{t('invalidText')}</Alert>
-        </CardContent>
-      </Card>
+        </AuthCardContent>
+      </AuthCard>
     );
 
   return (
-    <Card>
-      <CardHeader>
-        <h1 className="text-xl font-semibold">{t('title')}</h1>
+    <AuthCard>
+      <AuthCardHeader>
+        <h1>{t('title')}</h1>
         <p className="text-secondary-foreground">{t('text', { email: invitation.email })}</p>
-      </CardHeader>
-      <CardContent>
+      </AuthCardHeader>
+      <AuthCardContent>
         <StaffSetupForm
           token={token}
           email={invitation.email}
@@ -43,7 +43,7 @@ export default async function StaffSetupPage({ searchParams }: PageProps<'/[loca
             submit: t('submit'),
           }}
         />
-      </CardContent>
-    </Card>
+      </AuthCardContent>
+    </AuthCard>
   );
 }

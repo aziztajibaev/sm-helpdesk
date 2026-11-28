@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
-import { LOGO_ASSETS, pickTezAsset, TEZ_ASSETS, TEZ_POSES, tezClearSpace } from '@/ui/brand/tez-assets';
+import { LOGO_ASSETS, pickTezAsset, TEZ_ASSETS, TEZ_PARTS, TEZ_PARTS_LIGHT, TEZ_POSES, tezClearSpace } from '@/ui/brand/tez-assets';
 import { showcaseEnabled } from '@/ui/showcase';
 
 test('выбор файла Теза по размеру и фону (раздел 8.13 ТЗ)', () => {
@@ -30,7 +30,9 @@ test('файлы для веба совпадают с файлами пакет
 });
 
 test('в public лежат только используемые файлы бренда', () => {
-  expect(readdirSync('public/brand/tez').sort()).toEqual([...Object.values(TEZ_ASSETS), ...Object.values(TEZ_POSES)].sort());
+  expect(readdirSync('public/brand/tez').sort()).toEqual([...Object.values(TEZ_ASSETS), ...Object.values(TEZ_POSES), 'parts'].sort());
+  // Части Теза для живого логотипа в тёмной шапке: хвост и тело белые, крылья цветные
+  expect(readdirSync('public/brand/tez/parts').sort()).toEqual([...Object.values(TEZ_PARTS), ...Object.values(TEZ_PARTS_LIGHT)].sort());
   expect(readdirSync('public/brand/logo').sort()).toEqual(
     Object.values(LOGO_ASSETS)
       .map((asset) => asset.file)

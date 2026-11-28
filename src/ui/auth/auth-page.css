@@ -1,0 +1,276 @@
+/*
+ * Страницы входа по образцу Smartup Web «Авторизация» (поставка 14.11.2026, экраны 1.01-1.07; план D1).
+ * Размеры, положения и движения взяты из prototype/assets/auth.css и auth-extra.css (классы wl-* и sc-*),
+ * цвета - только токены --auth-* и --scene-* из src/ui/tokens.css. Встроенных стилей нет (CSP).
+ * Раскладка перестраивается по ширине самой страницы (container queries), как в образце: до 700 px телефон,
+ * 700-999 планшет, от 1000 две колонки, от 1360 широкий экран.
+ */
+
+/* ---------- страница ---------- */
+.auth-page{position:relative;min-height:100dvh;display:flex;flex-direction:column;container-type:inline-size;container-name:authp;
+  background:var(--auth-bg);color:var(--auth-ink);font-weight:500;overflow-x:clip}
+.auth-in{position:relative;flex:1 1 auto;min-height:100dvh;display:flex;flex-direction:column}
+
+/* Кнопки в углу: сайт, язык, тема. На сцене - стекло, рядом с формой - карточка с рамкой */
+.auth-ctl{position:absolute;inset-inline-end:12px;top:16px;z-index:5;display:flex;flex-direction:row;gap:8px;--spacing-control:40px}
+.auth-ctl>a,.auth-ctl button{height:40px;min-height:40px;border-radius:12px;background:var(--auth-glass);color:var(--auth-ink);
+  box-shadow:0 6px 16px var(--auth-shadow);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.auth-site{display:flex;flex-direction:row;align-items:center;gap:7px;padding:0 12px;font-size:14px;font-weight:500;text-decoration:none;white-space:nowrap}
+.auth-site svg{width:14px;height:14px;color:var(--auth-ink3)}
+.auth-site:hover,.auth-site:hover svg{color:var(--auth-link)}
+.auth-site:focus-visible{outline:2px solid var(--auth-ring);outline-offset:2px}
+.auth-site span{display:none}
+
+/* Логотип в углу сцены: официальный файл Smartup без подложки (образец 1.01, высота знака как в образце) */
+.auth-logo{position:absolute;inset-inline-start:20px;top:20px;z-index:4}
+.auth-logo img{height:32px;width:auto}
+
+/* ---------- форма ---------- */
+.auth-main{position:relative;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;padding:4px 20px 18px}
+.auth-form{width:100%;max-width:420px;margin:0 auto;display:flex;flex-direction:column;gap:16px;text-align:start}
+.auth-form.wide{max-width:720px}
+.auth-greeting{display:flex;flex-direction:column}
+.auth-date{min-height:1.4em;font-size:13px;color:var(--auth-ink3)}
+.auth-h,.auth-card h1{margin:4px 0 0;font-size:28px;line-height:1.15;font-weight:600;letter-spacing:-.03em;color:var(--auth-ink);text-wrap:balance}
+.auth-sub,.auth-card-hd p{margin:6px 0 0;font-size:15px;line-height:1.4;color:var(--auth-ink2)}
+.auth-card{display:flex;flex-direction:column;gap:16px}
+.auth-card-hd{display:flex;flex-direction:column}
+.auth-card-bd{display:flex;flex-direction:column;gap:16px}
+.auth-card label{font-size:14px;font-weight:600}
+
+/* Подвал: часы и телефон поддержки, сайт, политика */
+.auth-foot{margin-top:auto;padding-top:18px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font-size:12px;line-height:1.5;color:var(--auth-ink3)}
+.auth-foot .ln{display:flex;flex-direction:row;flex-wrap:wrap;justify-content:center;gap:2px 14px}
+.auth-foot a{color:var(--auth-ink2);text-decoration:none}
+.auth-foot a:hover{color:var(--auth-link);text-decoration:underline}
+.auth-foot a.st{font-weight:600;color:var(--auth-link)}
+
+/* ---------- сцена ---------- */
+.auth-scene{position:relative;flex:none;height:176px;overflow:hidden;background:var(--scene);direction:ltr;display:flex;flex-direction:column;container-type:size;container-name:authsc}
+.sc-deco{position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none}
+.sc-g{position:absolute;left:50%;top:50%;width:560px;height:640px;margin:-320px 0 0 -280px;
+  --g:1;scale:tan(atan2(max(var(--g) * 1px,100cqw / 500,100cqh / 580),1px));animation:auth-pan 16s cubic-bezier(.65,0,.35,1) infinite alternate}
+.sc-map{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+.sc-rd{position:absolute;left:0;top:0;width:560px;height:640px;transform:rotate(-11deg)}
+.sc-cl{position:absolute;left:-210px;width:190px;height:116px}
+.sc-cl.c1{top:8%;animation:auth-cloud 19s linear -4s infinite,auth-cloud-night 360s linear infinite}
+.sc-cl.c2{top:52%;width:150px;height:92px;animation:auth-cloud 27s linear -15s infinite,auth-cloud-night 360s linear infinite}
+.sc-lit{position:absolute;inset:0;background:radial-gradient(130% 100% at 0% 0%,var(--scene-lit),var(--scene-lit-none) 58%),radial-gradient(120% 100% at 100% 100%,var(--scene-shade),var(--scene-shade-none) 60%);
+  animation:auth-day 360s linear infinite}
+.sc-fade{position:absolute;left:0;right:0;bottom:0;height:56px;background:linear-gradient(transparent,var(--auth-bg))}
+
+/* Машины едут по дорогам повёрнутой карты; ночью горят фары и стоп-сигналы */
+.sc-car{position:absolute;width:11px;height:6px;margin:-3px 0 0 -5.5px;border-radius:2px;
+  background:linear-gradient(var(--wd,90deg),var(--scene-car-glass-none) 54%,var(--scene-car-glass) 54%,var(--scene-car-glass) 76%,var(--scene-car-glass-none) 76%),var(--cc,var(--scene-car));
+  box-shadow:1px 2px 2px var(--scene-car-shadow),inset 0 0 0 1px var(--scene-car-edge)}
+.sc-car.v{width:6px;height:11px;margin:-5.5px 0 0 -3px}
+.sc-car.cb{--cc:var(--scene-car-blue)}
+.sc-car.cg{--cc:var(--scene-car-green)}
+.sc-car.cd{--cc:var(--scene-car-gray)}
+.sc-car.h1{left:-70px;top:267.5px;--wd:90deg;animation:auth-car-r 13s linear -2s infinite}
+.sc-car.h2{left:-70px;top:256.5px;--wd:270deg;animation:auth-car-l 17s linear -6s infinite}
+.sc-car.h3{left:-70px;top:267.5px;--wd:90deg;animation:auth-car-r 13s linear -8.5s infinite}
+.sc-car.h4{left:-70px;top:433px;--wd:90deg;animation:auth-car-r 21s linear -13s infinite}
+.sc-car.h5{left:-70px;top:167px;--wd:270deg;animation:auth-car-l 24s linear -4s infinite}
+.sc-car.v1{left:294.5px;top:-70px;--wd:180deg;animation:auth-car-d 15s linear -3s infinite}
+.sc-car.v2{left:305.5px;top:-70px;--wd:0deg;animation:auth-car-u 19s linear -11s infinite}
+.sc-car.v3{left:131px;top:-70px;--wd:0deg;animation:auth-car-u 26s linear -7s infinite}
+.sc-car .hl,.sc-car .tl{position:absolute;display:block;opacity:0;pointer-events:none;animation:auth-night 360s linear infinite}
+.sc-car .hl{mix-blend-mode:screen}
+.sc-car.h1 .hl,.sc-car.h3 .hl,.sc-car.h4 .hl{left:100%;top:50%;width:40px;height:22px;margin-top:-11px;background:radial-gradient(ellipse 100% 50% at 0% 50%,var(--scene-beam),var(--scene-beam-mid) 40%,var(--scene-beam-none) 76%)}
+.sc-car.h2 .hl,.sc-car.h5 .hl{right:100%;top:50%;width:40px;height:22px;margin-top:-11px;background:radial-gradient(ellipse 100% 50% at 100% 50%,var(--scene-beam),var(--scene-beam-mid) 40%,var(--scene-beam-none) 76%)}
+.sc-car.v1 .hl{top:100%;left:50%;width:22px;height:40px;margin-left:-11px;background:radial-gradient(ellipse 50% 100% at 50% 0%,var(--scene-beam),var(--scene-beam-mid) 40%,var(--scene-beam-none) 76%)}
+.sc-car.v2 .hl,.sc-car.v3 .hl{bottom:100%;left:50%;width:22px;height:40px;margin-left:-11px;background:radial-gradient(ellipse 50% 100% at 50% 100%,var(--scene-beam),var(--scene-beam-mid) 40%,var(--scene-beam-none) 76%)}
+.sc-car .tl{background:var(--scene-tail);box-shadow:0 0 4px 1px var(--scene-tail-glow)}
+.sc-car.h1 .tl,.sc-car.h3 .tl,.sc-car.h4 .tl{left:-1px;top:0;width:1.5px;height:100%}
+.sc-car.h2 .tl,.sc-car.h5 .tl{right:-1px;top:0;width:1.5px;height:100%}
+.sc-car.v1 .tl{top:-1px;left:0;height:1.5px;width:100%}
+.sc-car.v2 .tl,.sc-car.v3 .tl{bottom:-1px;left:0;height:1.5px;width:100%}
+
+/* Фонари загораются ночью по очереди: задержка своя у каждого (правила ниже, из образца) */
+.sc-lp{position:absolute;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:999px;pointer-events:none;mix-blend-mode:screen;opacity:0;
+  background:radial-gradient(circle,var(--scene-lamp-1) 0,var(--scene-lamp-2) 5%,var(--scene-lamp-3) 16%,var(--scene-lamp-4) 42%,var(--scene-lamp-5) 70%);
+  animation:auth-night 360s linear var(--ld,0s) infinite}
+
+/* День и ночь: 135 с день, 45 с переход, 135 с ночь, 45 с переход (образец: смена раз в 3 минуты, переход 45 с) */
+.auth-scene .sc-night{opacity:0;animation:auth-night 360s linear infinite}
+@keyframes auth-night{0%,37.5%{opacity:0}50%,87.5%{opacity:1}100%{opacity:0}}
+@keyframes auth-day{0%,37.5%{opacity:1}50%,87.5%{opacity:.25}100%{opacity:1}}
+@keyframes auth-cloud-night{0%,37.5%{opacity:1}50%,87.5%{opacity:.16}100%{opacity:1}}
+
+/* Тёмная тема: всегда ночь, как в образце (1.02) */
+.dark .auth-scene .sc-night,.dark .auth-scene .sc-lp,.dark .auth-scene .sc-car .hl,.dark .auth-scene .sc-car .tl{opacity:1;animation:none}
+.dark .auth-scene .sc-lit{opacity:.25;animation:none}
+.dark .auth-scene .sc-cl{opacity:.16}
+.dark .auth-scene .sc-cl.c1{animation:auth-cloud 19s linear -4s infinite}
+.dark .auth-scene .sc-cl.c2{animation:auth-cloud 27s linear -15s infinite}
+
+/* ---------- витрина: окно с примером экрана, Тез, панель ---------- */
+.sc-area{position:relative;flex:1 1 0;min-width:0;min-height:0;container-type:size;container-name:authsa;pointer-events:none}
+.sc-stage{position:absolute;left:50%;top:50%;width:520px;height:480px;margin:-240px 0 0 -260px;scale:.36;
+  scale:tan(atan2(min(100cqw / 520,100cqh / 480,1.3px),1px));translate:62px 0}
+.sc-win{position:absolute;display:none;left:24px;top:64px;width:448px;border-radius:14px;background:var(--auth-card);overflow:hidden;
+  box-shadow:0 30px 60px -12px var(--scene-win-shadow-1),0 10px 24px -8px var(--scene-win-shadow-2),0 0 0 1px var(--scene-win-edge)}
+.sc-win-bar{height:40px;padding:0 12px;display:flex;flex-direction:row;align-items:center;gap:6px;background:var(--auth-soft);box-shadow:inset 0 -1px 0 var(--auth-line)}
+.sc-win-bar i{width:10px;height:10px;border-radius:999px;background:var(--auth-line)}
+.sc-win-url{margin-inline-start:8px;height:24px;padding:0 10px;border-radius:999px;background:var(--auth-card);display:flex;align-items:center;font-size:12px;color:var(--auth-ink2)}
+.sc-win-sample{margin-inline-start:auto;height:22px;padding:0 8px;border-radius:999px;background:var(--auth-tint);color:var(--auth-tintink);display:flex;align-items:center;font-size:11px;font-weight:600;white-space:nowrap}
+.sc-win-body{padding:16px;display:flex;flex-direction:column;gap:10px;min-height:250px}
+.sc-win-h{font-size:17px;font-weight:600;letter-spacing:-.01em;color:var(--auth-ink)}
+.sc-row{display:flex;flex-direction:row;align-items:center;gap:10px;min-height:48px;padding:0 12px;border-radius:10px;box-shadow:inset 0 0 0 1px var(--auth-line);font-size:14px}
+.sc-row-id{flex:none;white-space:nowrap;font-weight:600;color:var(--auth-link);font-variant-numeric:tabular-nums}
+.sc-row-t{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--auth-ink)}
+.sc-pill{height:24px;padding:0 10px;border-radius:999px;display:flex;align-items:center;font-size:12px;font-weight:600;white-space:nowrap}
+.sc-pill.blue{background:var(--auth-label-blue-bg);color:var(--auth-label-blue-fg)}
+.sc-pill.orange{background:var(--auth-label-orange-bg);color:var(--auth-label-orange-fg)}
+.sc-pill.green{background:var(--auth-label-green-bg);color:var(--auth-label-green-fg)}
+.sc-step{display:flex;flex-direction:row;align-items:center;gap:12px;min-height:44px;font-size:15px;color:var(--auth-ink)}
+.sc-step-n{flex:none;width:28px;height:28px;border-radius:999px;background:var(--auth-tint);color:var(--auth-tintink);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
+.sc-msg{max-width:80%;padding:10px 14px;border-radius:14px;font-size:14px;line-height:1.4}
+.sc-msg.me{align-self:flex-end;background:var(--auth-pri);color:var(--auth-on-pri)}
+.sc-msg.tez{align-self:flex-start;display:flex;flex-direction:row;gap:10px;align-items:flex-start;background:var(--auth-soft);color:var(--auth-ink);box-shadow:inset 0 0 0 1px var(--auth-line)}
+.sc-msg.tez img{flex:none;width:24px;height:24px}
+.sc-acts{display:flex;flex-direction:row;gap:8px;padding-inline-start:34px}
+.sc-act{height:36px;padding:0 14px;border-radius:10px;display:flex;align-items:center;font-size:13px;font-weight:600;box-shadow:inset 0 0 0 1px var(--auth-line);color:var(--auth-ink)}
+.sc-act.pri{background:var(--auth-pri);color:var(--auth-on-pri);box-shadow:none}
+
+/* Тез парит над углом окна */
+.sc-air{position:absolute;inset:0;filter:drop-shadow(12px 20px 9px var(--scene-air-shadow))}
+/* На телефоне окна нет (образец 1.05): Тез в середине баннера; от 700 px - над углом окна */
+.sc-tez{position:absolute;left:212px;top:180px;width:96px;height:96px;animation:auth-idle 2.8s ease-in-out infinite}
+.sc-t{position:absolute;inset:0;transform:rotate(32deg)}
+.sc-t img,.sc-t>span{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+.sc-wl{transform-origin:44.75% 39.5%}
+.sc-wr{transform-origin:55.25% 39.5%}
+.auth-page .on-dark{display:none}
+.dark .auth-page .on-dark{display:block}
+.dark .auth-page .on-light{display:none}
+
+/* Панель витрины: подпись, заголовок, текст, вкладки (образец .wl-pan) */
+.auth-pan{position:relative;display:none;min-width:0;padding:14px 16px;border-radius:18px;background:var(--auth-glass);
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 12px 30px var(--auth-shadow);flex-direction:column;gap:6px;text-align:start;direction:inherit}
+.auth-pk{font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--auth-tintink)}
+.auth-ph{font-size:20px;line-height:1.15;font-weight:600;letter-spacing:-.02em;color:var(--auth-ink)}
+.auth-ptx{display:none;margin:0;font-size:13px;line-height:1.45;color:var(--auth-ink2)}
+.auth-tabs{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:3px;margin-top:4px}
+.auth-tab{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;color:var(--auth-ink2);flex:none;cursor:pointer}
+.auth-tab svg{width:18px;height:18px}
+.auth-tab:hover{background:var(--auth-soft)}
+.auth-tab.on{background:var(--auth-tint);color:var(--auth-tintink)}
+.auth-tab.ps{color:var(--auth-ink3);margin-inline-start:auto}
+.auth-tab:focus-visible{outline:2px solid var(--auth-ring);outline-offset:2px}
+
+/* ---------- планшет: сцена - баннер сверху с витриной ---------- */
+@container authp (min-width:700px){
+  .auth-in{padding:16px}
+  .auth-scene{height:402px;border-radius:24px;flex-direction:row-reverse;align-items:stretch;gap:16px;padding:60px 16px 14px}
+  .sc-g{--g:1.5}
+  .sc-stage{translate:none}
+  .sc-win{display:block}
+  .sc-tez{left:404px;top:-8px}
+  .sc-fade{display:none}
+  .auth-pan{display:flex;flex:0 0 292px;align-self:flex-end}
+  .auth-ctl{inset-inline-end:28px;top:28px}
+  .auth-logo{inset-inline-start:36px;top:36px}
+  .auth-logo img{height:36px}
+  .auth-main{padding:14px 24px 6px}
+  .auth-foot{margin-top:0;padding-top:12px}
+  .auth-site span{display:inline}
+}
+
+/* ---------- компьютер: сцена слева, форма справа ---------- */
+@container authp (min-width:1000px){
+  .auth-in{flex-direction:row}
+  .auth-scene{height:auto;flex:0 0 47%;border-radius:28px;flex-direction:column;gap:14px;padding:78px 16px 16px}
+  .sc-g{--g:1.4}
+  .auth-pan{flex:none;align-self:stretch;padding:16px 18px 14px;border-radius:20px;gap:7px}
+  .auth-ph{font-size:22px}
+  .auth-tabs{flex-wrap:nowrap}
+  .auth-ctl{inset-inline-end:24px;top:24px}
+  .auth-ctl>a,.auth-ctl button{background:var(--auth-card);box-shadow:inset 0 0 0 1px var(--auth-line);-webkit-backdrop-filter:none;backdrop-filter:none}
+  .auth-main{padding:80px 8px 6px 24px}
+  .auth-form{max-width:400px;margin:auto}
+  .auth-form.wide{max-width:560px}
+  .auth-h,.auth-card h1{font-size:30px}
+}
+
+@container authp (min-width:1360px){
+  .auth-in{padding:20px}
+  .auth-scene{flex-basis:50%;padding:84px 20px 20px;gap:16px}
+  .sc-g{--g:1.7}
+  .auth-pan{padding:20px 24px 18px}
+  .auth-ph{font-size:27px}
+  .auth-tabs{gap:6px}
+  .auth-tab{width:38px;height:38px}
+  .auth-ctl{inset-inline-end:32px;top:32px}
+  .auth-form{max-width:420px}
+  .auth-h,.auth-card h1{font-size:36px}
+  .auth-sub,.auth-card-hd p{font-size:16px}
+}
+
+/* Текст витрины, когда сцена высокая */
+@container authsc (min-width:520px) and (min-height:720px){
+  .auth-ptx{display:block}
+}
+
+@keyframes auth-pan{0%{transform:translate(-26px,30px)}100%{transform:translate(30px,-34px)}}
+@keyframes auth-cloud{0%{transform:translateX(0)}100%{transform:translateX(660px)}}
+@keyframes auth-car-r{0%{transform:translateX(0)}100%{transform:translateX(700px)}}
+@keyframes auth-car-l{0%{transform:translateX(700px)}100%{transform:translateX(0)}}
+@keyframes auth-car-d{0%{transform:translateY(0)}100%{transform:translateY(780px)}}
+@keyframes auth-car-u{0%{transform:translateY(780px)}100%{transform:translateY(0)}}
+@keyframes auth-idle{0%,100%{transform:translateY(2px)}50%{transform:translateY(-4px)}}
+
+/* «Меньше движения»: сцена стоит, день, Тез не двигается */
+@media (prefers-reduced-motion:reduce){
+  .auth-page *{animation:none!important}
+}
+
+/* ---------- положения фонарей из образца (SCENE_LAMPS в AuthScene.tsx) ---------- */
+.sc-lp:nth-child(1){left:-40px;top:277px;--ld:7.15s}
+.sc-lp:nth-child(2){left:-1px;top:446px;--ld:4.87s}
+.sc-lp:nth-child(3){left:-20px;top:180px;--ld:11.47s}
+.sc-lp:nth-child(4){left:38px;top:247px;--ld:3.84s}
+.sc-lp:nth-child(5){left:77px;top:420px;--ld:9.96s}
+.sc-lp:nth-child(6){left:58px;top:154px;--ld:7.7s}
+.sc-lp:nth-child(7){left:116px;top:277px;--ld:3.65s}
+.sc-lp:nth-child(8){left:155px;top:446px;--ld:9.58s}
+.sc-lp:nth-child(9){left:136px;top:180px;--ld:3.38s}
+.sc-lp:nth-child(10){left:194px;top:247px;--ld:8.62s}
+.sc-lp:nth-child(11){left:233px;top:420px;--ld:3.79s}
+.sc-lp:nth-child(12){left:214px;top:154px;--ld:4.08s}
+.sc-lp:nth-child(13){left:272px;top:277px;--ld:8.47s}
+.sc-lp:nth-child(14){left:311px;top:446px;--ld:13.8s}
+.sc-lp:nth-child(15){left:292px;top:180px;--ld:4.51s}
+.sc-lp:nth-child(16){left:350px;top:247px;--ld:5.83s}
+.sc-lp:nth-child(17){left:389px;top:420px;--ld:11.16s}
+.sc-lp:nth-child(18){left:370px;top:154px;--ld:15.38s}
+.sc-lp:nth-child(19){left:428px;top:277px;--ld:10.49s}
+.sc-lp:nth-child(20){left:467px;top:446px;--ld:8.11s}
+.sc-lp:nth-child(21){left:448px;top:180px;--ld:15.77s}
+.sc-lp:nth-child(22){left:506px;top:247px;--ld:3.5s}
+.sc-lp:nth-child(23){left:545px;top:420px;--ld:14.21s}
+.sc-lp:nth-child(24){left:526px;top:154px;--ld:6.7s}
+.sc-lp:nth-child(25){left:584px;top:277px;--ld:4.78s}
+.sc-lp:nth-child(26){left:623px;top:446px;--ld:4.44s}
+.sc-lp:nth-child(27){left:604px;top:180px;--ld:6.96s}
+.sc-lp:nth-child(28){left:315px;top:-40px;--ld:13.66s}
+.sc-lp:nth-child(29){left:145px;top:0px;--ld:5.26s}
+.sc-lp:nth-child(30){left:286px;top:40px;--ld:10.56s}
+.sc-lp:nth-child(31){left:118px;top:80px;--ld:11.3s}
+.sc-lp:nth-child(32){left:315px;top:120px;--ld:7.8s}
+.sc-lp:nth-child(33){left:145px;top:160px;--ld:10.1s}
+.sc-lp:nth-child(34){left:286px;top:200px;--ld:3.72s}
+.sc-lp:nth-child(35){left:118px;top:240px;--ld:3.67s}
+.sc-lp:nth-child(36){left:315px;top:280px;--ld:5.59s}
+.sc-lp:nth-child(37){left:145px;top:320px;--ld:11.86s}
+.sc-lp:nth-child(38){left:286px;top:360px;--ld:8.52s}
+.sc-lp:nth-child(39){left:118px;top:400px;--ld:7.03s}
+.sc-lp:nth-child(40){left:315px;top:440px;--ld:10.61s}
+.sc-lp:nth-child(41){left:145px;top:480px;--ld:8.86s}
+.sc-lp:nth-child(42){left:286px;top:520px;--ld:6.84s}
+.sc-lp:nth-child(43){left:118px;top:560px;--ld:13.37s}
+.sc-lp:nth-child(44){left:315px;top:600px;--ld:12.1s}
+.sc-lp:nth-child(45){left:145px;top:640px;--ld:6.1s}
+.sc-lp:nth-child(46){left:286px;top:680px;--ld:10.46s}
+.sc-lp:nth-child(47){left:118px;top:720px;--ld:9.82s}
